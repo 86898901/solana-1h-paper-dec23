@@ -132,9 +132,14 @@ export function strategy() {
         if (fallback && (entries + buys >= 4 || small >= 2)) break
         const amount = budget(state, symbol, cash, signal.volatility, fallback)
         if (!amount) continue
-        const fees = state.hello.fees
-        const friction = fees.fee_bps + fees.slippage_bps + Number(state.impactBps(symbol, amount))
-        if (!fallback && signal.discount * 10000 <= 2 * friction) continue
+        if (!fallback) {
+          const fees = state.hello.fees
+          // The SDK truncates impact to whole bps. Reserve one more per leg
+          // and leave a buffer because the exit can trigger before the mean.
+          const impact = Number(state.impactBps(symbol, amount)) + 1
+          const roundTripBps = 2 * (fees.fee_bps + fees.slippage_bps + impact)
+          if (signal.discount * 10000 <= 1.25 * roundTripBps) continue
+        }
         orders.push({ side: 'buy', symbol, notional_quote_units: amount,
           client_id: (fallback ? 'f' : 'd') + seq + '-' + symbol, max_slippage_bps: 200 })
         cash -= amount

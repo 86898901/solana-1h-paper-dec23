@@ -46,6 +46,15 @@ test('population z, rolling RSI and EMA trend veto', () => {
   assert.equal(dip(indicators(flat.map((p,i) => p-i))), false)
 })
 
+test('dip entries require a 25% cushion above round-trip costs', () => {
+  const step = replay()
+  for (let i=0;i<25;i++) step(i, [10000,10000])
+  assert.deepEqual(step(25, [9940,9940]), [])
+  // Both bounce. A has 40 bps left and B has 50, against a 42.5 bps threshold.
+  const orders = step(26, [9955,9945])
+  assert.deepEqual(orders.map(o => o.symbol), ['B'])
+})
+
 test('sizing obeys volatility, quote minimum, cash, weight and depth', () => {
   const state = new BarsState(hello)
   state.applyBatch(batch(0, [100]))

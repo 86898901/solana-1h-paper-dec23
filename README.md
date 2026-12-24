@@ -9,7 +9,7 @@ A deterministic long-only paper bot for the Solana hourly replay. It looks for a
 ## Trading rules
 
 - After 25 observed closes, flag a dip when the 20-close population z-score falls below −1.2, rolling 14-change RSI is below 35 and the 24-period EMA has declined less than 1.5% over six observations.
-- Buy on a higher close at the signal or within two more hours if the trend filter still passes, z is below −0.2 and RSI is at most 55. The distance to the mean must cover estimated round-trip fees, slippage and pool impact. Deeper dips get priority.
+- Buy on a higher close at the signal or within two more hours if the trend filter still passes, z is below −0.2 and RSI is at most 55. The distance to the mean must exceed estimated round-trip fees, slippage and pool impact by more than 25%. Deeper dips get priority.
 - Exit when z exceeds −0.2, RSI exceeds 55 or 18 bars have elapsed since the fill. Stop at a 5% loss against fee-inclusive cost. Wait four bars after a filled sale before reentry.
 - After 36 scored bars, if fewer than four buys have filled, use up to two slots for the strongest available 24-hour returns, even if all are negative. These smaller positions exit after ten bars, or from bar five if momentum turns negative. The same loss stop applies. Four round trips target eight fills. Rejections, gaps and end-of-replay liquidation can leave fewer.
 
